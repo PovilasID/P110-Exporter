@@ -1,5 +1,4 @@
 FROM python:3.13-alpine AS builder
-#RUN apt-get update; apt-get -y upgrade; apt-get clean; apt-get install binutils git -y
 RUN apk add --no-cache \
      binutils \
      git \
