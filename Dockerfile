@@ -8,9 +8,6 @@ RUN apk add --no-cache \
      python3-dev \
      zlib-dev
 
-# Default ENVS
-ENV MAX_RETRY_COUNT=3 
-
 RUN pip3 install --upgrade pip
 RUN pip3 install --no-cache-dir PyInstaller loguru prometheus_client click pyyaml
 RUN pip3 install git+https://github.com/almottier/TapoP100.git@main
@@ -23,5 +20,6 @@ RUN python3 -m PyInstaller main.py --onefile --hidden-import loguru --hidden-imp
 FROM python:3.13-alpine
 COPY --from=builder /app/dist /app/dist
 ENV PORT=9333
+ENV MAX_RETRY_COUNT=3 
 EXPOSE $PORT
 CMD /app/dist/main --tapo-email=$TAPO_EMAIL --tapo-password=$TAPO_PASSWORD --config-file=/app/tapo.yaml --prometheus-port=$PORT
