@@ -54,7 +54,10 @@ git clone https://github.com/PovilasID/P110-Exporter.git
 cd TP110-Exporter
 docker build -t p110-exporter .
 ```
-Create tapo.yaml as above
+Copy the example settings and fill in your Tapo credentials and devices
+```console
+cp .env.example .env
+```
 Run the exporter
 ```console
 docker compose up -d
