@@ -27,6 +27,23 @@ def start_monitoring(prometheus_port, collector):
     REGISTRY.register(collector)
 
 
+def parse_devices(value):
+    """Parse "room=ip[:port],..." (or the legacy "room:ip,...") into {room: address}."""
+    devices = {}
+    for pair in value.split(","):
+        pair = pair.strip()
+        if not pair:
+            continue
+        room, _, address = pair.partition("=" if "=" in pair else ":")
+        room = room.strip()
+        # 80 is the default port, so keep it out of the ip_address label
+        address = address.strip().removesuffix(":80")
+        if not room or not address:
+            raise ValueError(f"Invalid DEVICES entry {pair!r}, expected room=ip[:port]")
+        devices[room] = address
+    return devices
+
+
 @command()
 @option(
     '--tapo-email', envvar="TAPO_USER_EMAIL",
@@ -47,12 +64,7 @@ def run(tapo_email, tapo_password, config_file, prometheus_port):
     # Check if DEVICES environment variable is defined
     devices_env = os.getenv("DEVICES")
     if devices_env:
-        # Parse the DEVICES environment variable into a dictionary
-        devices = {}
-        for pair in devices_env.split(","):
-            if ":" in pair:
-                device, room = pair.split(":")
-                devices[device.strip()] = room.strip()
+        devices = parse_devices(devices_env)
         logger.info("Using devices from DEVICES environment variable.")
     else:
         # Fallback to reading the configuration file
